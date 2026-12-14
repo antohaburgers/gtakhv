@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci && npm run build
-      - run: node check.js
+      - run: node check.js && node road-test.js
       - run: |
           npm install --no-save playwright@1.56.1
           npx vite preview --port 4173 &

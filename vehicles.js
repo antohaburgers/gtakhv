@@ -48,6 +48,18 @@ export function car(type,p,yaw,colour=paint[type]){
  box(body,0,h-.19,L/2,.84,.28,.05,black)
  for(let i=0;i<3;i++)box(body,0,h-.27+i*.08,L/2+.03,.8,.025,.02,0xc6c7bd)
  box(body,0,C+.18,L/2,W+.03,.18,.18,black)
+ if(type===0||type===3){
+ let rear=z-D/2
+ box(body,0,h+.046,rear-.025,w,.054,.084,black)
+ box(body,0,H-.084,rear-.028,w,.054,.086,black)
+ for(let i=0;i<5;i++)box(body,0,h+.13+i*.112,rear+.047,w-.17,.008,.042,0x556b72)
+ box(body,.16,h+.137,rear-.036,.72,.036,.05,black).rotation.z=.15
+ box(body,0,h-.065,-L/2-.016,.44,.066,.044,black)
+ for(let s of [-1,1]){
+ box(body,s*(w/2-.05),h+.37,rear-.019,.11,.73,.11,colour)
+ box(body,s*.62,C+.14,-L/2-.03,.14,.12,.17,0x80888c)
+ box(body,s*.72,C*.68,-L*.38,.22,.21,.03,black)
+ box(body,s*W*.33,h-.32,-L/2-.031,.36,.065,.037,0xe89c28)}}
  merge(body)
  let windows=box(B,0,(h+H)/2,z,w-.025,H-h,D-.12,glass)
  let bumper=box(B,0,C+.16,-L/2,W+.04,.19,.16,black)

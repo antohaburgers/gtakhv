@@ -15,6 +15,21 @@ const sun=new T.DirectionalLight(0xffedcc,2),sky=new T.HemisphereLight(0xdff4ff,
 scene.add(sun,sky,head,head.target)
 let settings={quality:1,weather:0,traffic:9,police:true,shirt:'#d66132',size:49,opacity:88,audio:true,hour:15},saved={}
 try{saved=JSON.parse(localStorage.khv||'{}');Object.assign(settings,saved.settings)}catch{}
+const dome=new T.Mesh(new T.SphereGeometry(490,32,20),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,uniforms:{t:{value:0},day:{value:1},grey:{value:0}},
+ vertexShader:'varying vec3 dir; void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec3 dir;uniform float t,day,grey;
+ float hash(vec2 p){return fract(sin(dot(mod(p,200.),vec2(57.21,36.73)))*5245.52);}
+ float noise(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hash(i),hash(i+vec2(1,0)),u.x),mix(hash(i+vec2(0,1)),hash(i+1.),u.x),u.y);}
+ void main(){vec3 d=normalize(dir);float h=max(0.,d.y);vec2 p=d.xz/(h+.04)*1.6+t*.015;
+ float n=noise(p)*.61+noise(2.4*p)*.27+noise(p*6.)*.12;
+ vec3 c=mix(vec3(.67,.83,.94),vec3(.055,.32,.76),smoothstep(0.,.55,h));
+ c=mix(c,vec3(.68,.75,.81),grey*.7);c=mix(c,vec3(.98),smoothstep(.48-.15*grey,.72,n)*smoothstep(.03,.16,h));
+ gl_FragColor=vec4(c*day,1.);
+ #include <colorspace_fragment>
+ }`
+}))
+scene.add(dome)
 const hero=human(settings.shirt),cars=[],people=[],effects=[],rainGeo=new T.BufferGeometry
 let drops=[];for(let i=0;i<650;i++){let x=Math.random()*48-24,z=Math.random()*48-24,y=Math.random()*28-9;drops.push(x,y,z,x+.05,y-.63,z)}
 rainGeo.setAttribute('position',new T.Float32BufferAttribute(drops,3))
@@ -32,7 +47,7 @@ function add(type,p,yaw,color){let c=car(type,p,yaw,color);cars.push(c);scene.ad
 function remove(list,p){scene.remove(p.G);list.splice(list.indexOf(p),1)
  p.G.traverse(o=>{if(o.isMesh&&o.geometry.attributes.color)o.geometry.dispose();if(o.material?.isMeshBasicMaterial&&!o.material.map&&!o.material.transparent)o.material.dispose()})}
 function enter(c){
- if(c.ai||c.cop)crime()
+ if(c.ai||c.cop)crime();expiry=0
  c.cop=c.ai=false;current=c;hero.G.visible=false;camYaw=c.yaw;c.open=1;manual=0;transition=.45;sound(130,.23);refresh()
 }
 function leave(){
@@ -215,6 +230,12 @@ function tick(dt){
  if(manual<=0)camYaw+=delta(p.yaw-camYaw)*dt*4.8
  }else onFoot(dt)
  if(time%.25<dt)spawnAI()
+ if(time%.8<dt&&cars.filter(c=>!c.ai&&c!==current).length<5){
+ let r=rand((cells.get(id(p.x,p.z))?.roads||[]).filter(r=>r.w>=6&&dist(r.a,r.b)>18&&dist(r.a,p)>32&&dist(r.a,p)<145))
+ if(r){
+ let a=angle(r.a,r.b),x=r.a.x+sin(a)*8-cos(a)*(r.w/2-.8),z=r.a.z+cos(a)*8+sin(a)*(r.w/2-.8)
+ if(!solid({x,z},1.6)&&cars.every(c=>dist(c,{x,z})>6))add(Math.random()*6|0,{x,z},a)
+ }}
  let seen=false,caught=false
  for(let c of [...cars]){
  c.open=Math.max(0,c.open-dt*1.65)
@@ -256,7 +277,8 @@ function frame(ms){
  sky.intensity=day*(wet?1.38:1.75)+.25;sun.intensity=day*(settings.weather?.55:2)
  sun.position.set(cos(settings.hour*Math.PI/12),day,.42)
  scene.background.setHex(settings.weather?0xb1c3ca:0x82c9f5).multiplyScalar(day)
- scene.fog.color.copy(scene.background);scene.fog.far=settings.weather===3?95:settings.quality===2?390:205
+ dome.position.copy(p.G.position);let u=dome.material.uniforms;u.day.value=day;u.t.value=time;u.grey.value=settings.weather?1:0
+ scene.fog.color.setHex(0xd5e9f8).multiplyScalar(day);scene.fog.far=settings.weather===3?95:settings.quality===2?390:205
  rain.visible=wet;rain.position.set(p.x,y-time*14%6,p.z)
  head.visible=!!current&&day<.65&&p.hp>32
  if(head.visible){head.position.set(p.x+sin(p.yaw)*2,y+1,p.z+cos(p.yaw)*2);head.target.position.set(p.x+sin(p.yaw)*17,y,p.z+cos(p.yaw)*17)}

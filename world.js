@@ -22,13 +22,16 @@ function facade(i,night=false){
  }
  let t=texture(c);t.wrapS=t.wrapT=T.RepeatWrapping;return t
 }
+const boards=['ДАЛЬЭНЕРГОМАШ','ПОРТОВАЯ','СТО  •  27','ПРОДУКТЫ','ШИНОМОНТАЖ','АВТОЗАПЧАСТИ'].map((name,i)=>{
+ let c=canvas(512);c.canvas.height=104;c.fillStyle=['#155577','#235b54','#af3528','#42773f','#264157','#b45021'][i];c.fillRect(0,0,512,104);c.strokeStyle='white';c.lineWidth=5;c.strokeRect(6,6,500,92);c.fillStyle='white';c.font='bold 54px Arial';c.textAlign='center';c.fillText(name,256,71,474);return new T.MeshBasicMaterial({map:texture(c),side:T.DoubleSide})
+})
 const light=facade(0,true),walls=Array.from({length:6},(_,i)=>new T.MeshLambertMaterial({map:facade(i),emissiveMap:light,emissive:0xffffff,side:T.DoubleSide})),plain=new T.MeshLambertMaterial(),roof=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),lamp=new T.MeshBasicMaterial()
 export const tiles=new Map
 function build(scene,i,j){
  let key=i+100*j,data=cells.get(key)||{roads:[],houses:[],land:[]},x=i*S,z=j*S,G=new T.Group,boxes=[],trees=[],lights=[],skin=walls.map(()=>({v:[],uv:[]})),tops=[],rgb=[]
  let seed=Math.abs(key)+71,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- function box(x,y,z,w,h,d,c,a=0,arr=boxes){arr.push([x,y,z,w,h,d,c,a])}
- let c=canvas(768);c.scale(4,4);c.translate(-x,-z);c.fillStyle='#96ac68';c.fillRect(x,z,S,S)
+ function box(x,y,z,w,h,d,c,a=0,arr=boxes,tilt=0){arr.push([x,y,z,w,h,d,c,a,tilt])}
+ let c=canvas(1024);c.scale(1024/S,1024/S);c.translate(-x,-z);c.fillStyle='#96ac68';c.fillRect(x,z,S,S)
  function draw(p,color,width){
  c.beginPath();for(let a of p)c.lineTo(a.x,a.z)
  if(width){c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke()}else{c.fillStyle=color;c.fill()}}
@@ -47,13 +50,35 @@ function build(scene,i,j){
  let dx=(b.x-a.x)/l,dz=(b.z-a.z)/l
  if(w>8){
  for(let side of [-1,1]){let off=side*(w/2-.25);draw([a,b].map(p=>({x:p.x+dz*off,z:p.z-dx*off})),'#dddac5',.14)}
+ for(let side of [-1,1]){
+ let off=side*(w/2-.24)
+ for(let t=0;t<l;t+=5){
+ let len=Math.min(l-t,5),X=a.x+(t+len/2)*dx+dz*off,Z=a.z+(t+len/2)*dz-dx*off
+ if(id(X,Z)!==key)continue
+ box(X,height(X,Z)+.024,Z,.135,.015,len,0xeee7d3,Math.atan2(dx,dz),boxes,(height(X-dx*len/2,Z-dz*len/2)-height(X+dx*len/2,Z+dz*len/2))/len)
+ }}
  for(let t=10;t<l;t+=32){
  let X=a.x+t*dx+dz*(w/2+1),Z=a.z+t*dz-dx*(w/2+1)
  if(id(X,Z)!==key)continue
- let y=height(X,Z);box(X,y+4,Z,.15,8,.15,0x555962);box(X-dz,y+8,Z+dx,2.2,.12,.13,0x454954,Math.atan2(dx,dz));box(X-2*dz,y+7.9,Z+2*dx,.85,.16,.34,0xffdc90,0,lights)
+ let y=height(X,Z)
+ if(t+32<l){
+ let rise=height(X+32*dx,Z+32*dz)-y
+ for(let side of [-.38,.38])box(X+16*dx+side*dz,y+rise/2+6.6,Z+16*dz-side*dx,.046,.054,32.1,0x292d32,Math.atan2(dx,dz),boxes,-rise/32)
+ box(X,y+6.57,Z,1.18,.08,.08,0x484644,Math.atan2(dx,dz))}
+ if(t===10&&l>37){
+ let sign=Math.hypot(X-5547,Z-11576)<147?0:Math.hypot(X-1475,Z-1040)<240?1:2+Math.floor(rand()*4)
+ let m=new T.Mesh(new T.PlaneGeometry(4.4,.91),boards[sign])
+ m.position.set(X+dz*2.35,y+3.45,Z-dx*2.35);m.rotation.y=Math.atan2(dx,dz)+Math.PI-.30;G.add(m)
+ box(X+dz*2.35,y+1.6,Z-dx*2.35,.105,3.2,.105,0x636b72)}
+ box(X,y+4,Z,.15,8,.15,0x555962);box(X-dz,y+8,Z+dx,2.2,.12,.13,0x454954,Math.atan2(dx,dz));box(X-2*dz,y+7.9,Z+2*dx,.85,.16,.34,0xffdc90,0,lights)
  }}
  }
- for(let n=0;n<10000;n++){c.fillStyle=n%2?'#ffffff10':'#16110013';c.fillRect(x+rand()*S,z+rand()*S,.1+rand()*.65,.3)}
+ for(let n=0;n<120;n++){
+ let X=x+rand()*S,Z=z+rand()*S
+ if(street({x:X,z:Z}).d>0)continue
+ let w=rand()*2.2;c.fillStyle='#19202d30';c.fillRect(X,Z,w,.6+w*.35)
+ draw([{x:X,z:Z},{x:X+.5,z:Z+.1},{x:X+.8,z:Z-.1},{x:X+1,z:Z+.14}],'#20222c77',.065)}
+ for(let n=0;n<6500;n++){c.fillStyle=n%2?'#ffffff10':'#16110013';c.fillRect(x+rand()*S,z+rand()*S,.1+rand()*.65,.3)}
  let ground=new T.PlaneGeometry(S,S,32,32);ground.rotateX(-Math.PI/2);ground.translate(x+S/2,0,z+S/2)
  let pos=ground.attributes.position
  for(let t=0;t<pos.count;t++)pos.setY(t,height(pos.getX(t),pos.getZ(t)))
@@ -67,6 +92,7 @@ function build(scene,i,j){
  let floors=Math.max(1,Math.round(h.y/3)||(ind?2:small?1:type==='apartments'?5:3))
  let y=Math.max(...p.map(a=>height(a.x,a.z)))+.35,up=y+(h.y||floors*3),skinId=ind?4:small?[3,5,1][rand()*3|0]:rand()*3|0
  let color=small?[0x934b39,0x40655a,0x677988][rand()*3|0]:0x666569
+ draw(p.map(a=>({x:a.x-1.6,z:a.z+2.5})),'#20253542')
  let {v,uv}=skin[skinId]
  for(let n=0;n<p.length;n++){
  let a=p[n],b=p[(n+1)%p.length],u=Math.max(.5,Math.round(dist(a,b)/3)/2),f=(up-y+5)/6
@@ -88,14 +114,23 @@ function build(scene,i,j){
  let X=x+rand()*S,Z=z+rand()*S,p={x:X,z:Z},y=height(X,Z),d=street(p).d
  if(d<3||solid(p,2)||data.land.some(l=>l.type==='water'&&inside(p,l.p)))continue
  let h=3+rand()*6,r=h*.32
+ if(n%3===0){
+ for(let f=-2;f<=2;f++)box(X+f*.81,y+.54,Z,.8,.55+rand()*.45,.67,0x587935,rand(),trees)
+ }
+ 
  box(X,y+h*.32,Z,.32,h*.67,.32,0x685239)
- c.fillStyle='#24311640';c.beginPath();c.ellipse(X-1,y*0+Z+1,r*1.35,r,0,0,7);c.fill()
+ c.fillStyle='#14241e60';c.beginPath();c.ellipse(X-1,y*0+Z+1,r*1.35,r,0,0,7);c.fill()
  box(X,y+h*.78,Z,r,h*.47,r,[0x568139,0x416d40,0x81a441,0x69932c][n%4],rand()*5,trees)
  box(X+1,y+h*.64,Z-1,r*.84,h*.33,r*.9,0x66933b,0,trees)}
+ for(let n=0;n<200;n++){
+ let X=x+rand()*S,Z=z+rand()*S
+ if(street({x:X,z:Z}).d<1.6||solid({x:X,z:Z}))continue
+ let y=height(X,Z)
+ for(let f=-2;f<=2;f++)box(X+f*.22,y+.18,Z+rand()*.5,.13,.16+rand()*.34,.12,0x809047,rand()*3,trees)}
  function batch(arr,geo,material){
  if(!arr.length)return
  let m=new T.InstancedMesh(geo,material,arr.length)
- arr.forEach(([x,y,z,w,h,d,c,a],n)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.y=a;dummy.updateMatrix();m.setMatrixAt(n,dummy.matrix);m.setColorAt(n,col.set(c))})
+ arr.forEach(([x,y,z,w,h,d,c,a,tilt],n)=>{dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(tilt,a,0,'YXZ');dummy.updateMatrix();m.setMatrixAt(n,dummy.matrix);m.setColorAt(n,col.set(c))})
  G.add(m)}
  batch(boxes,cube,plain);batch(trees,leaf,plain);batch(lights,cube,lamp)
  function mesh(v,m,k,values,count){if(!v.length)return;let g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute(k,new T.Float32BufferAttribute(values,count));g.computeVertexNormals();G.add(new T.Mesh(g,m))}
