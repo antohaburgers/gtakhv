@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "build": "vite build --base=./",
-    "dev": "vite"
+    "dev": "vite",
+    "branch": "esbuild main.js --bundle --format=esm --minify --define:import.meta.env.PROD=true --outfile=release.js && cp public/* ."
   },
   "repository": {
     "type": "git",

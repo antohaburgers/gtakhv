@@ -39,3 +39,7 @@ jobs:
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Verify live game
+        env:
+          GAME_URL: ${{ steps.deploy.outputs.page_url }}
+        run: node smoke.cjs

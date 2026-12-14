@@ -1,7 +1,7 @@
-const cache='khv-v1'
+const cache='khv-v2'
 self.oninstall=e=>e.waitUntil(caches.open(cache).then(async c=>{
  let r=await fetch('./',{cache:'reload'}),s=await r.clone().text()
- await c.addAll(['city.bin','blocks.bin','land.bin','icon.png','app.webmanifest',...Array.from(s.matchAll(/"(.\/assets\/[^"]+)"/g),v=>v[1])])
+ await c.addAll([...(s.includes('release.js')?['release.js','style.css']:[]),'city.bin','blocks.bin','land.bin','icon.png','app.webmanifest',...Array.from(s.matchAll(/"(.\/assets\/[^"]+)"/g),v=>v[1])])
  await c.put('./',r);await self.skipWaiting()
 }))
 self.onactivate=e=>e.waitUntil(self.clients.claim())
