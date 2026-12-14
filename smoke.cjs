@@ -4,7 +4,7 @@ const {chromium}=require('playwright')
  try{
  const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true})
  p.on('pageerror',e=>console.error(e));p.on('console',m=>console.log(m.text().slice(0,200)))
- await p.goto('http://localhost:4173/')
+ await p.goto(process.env.GAME_URL || 'http://localhost:4173/')
  await p.click('#play',{timeout:20000})
  if((await p.evaluate(()=>!!document.querySelector('#view').getContext('webgl2')))===false)throw Error('WebGL missing')
  await p.tap('[data-k=e]')
