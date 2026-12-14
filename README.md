@@ -1,1 +1,1 @@
-# gtakhv
+OSM-derived layers © OpenStreetMap contributors, ODbL 1.0 https://www.openstreetmap.org/copyright via download.openstreetmap.fr. Elevations contain modified Copernicus DEM data (2021). © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.
