@@ -1,6 +1,6 @@
 const {chromium}=require('playwright')
 ;(async()=>{
- const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
+ const b=await chromium.launch({channel:'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']})
  try{
  const p=await b.newPage({viewport:{width:844,height:390},hasTouch:true})
  p.on('pageerror',e=>console.error(e));p.on('console',m=>console.log(m.text().slice(0,200)))
