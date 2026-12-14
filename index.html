@@ -1,1 +1,35 @@
-<meta charset=utf-8><title>Хабаровск • Схема</title><img src="./control.png" style="height:96vh"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>KHABAROVSK • Open World</title><link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./icon.png"><link rel="stylesheet" href="./style.css"></head>
+<body>
+<div id="hud">
+<section><b id="place"></b><small id="status"></small><div id="hp"></div></section>
+<aside><button id="radio">♫ FM</button><button id="cam">◉</button><button id="menu">☰</button></aside>
+<div id="alert"></div><div id="speed"></div><div id="aim">＋</div>
+<canvas id="mini" width="240" height="240"></canvas>
+<div id="mobile"><div id="stick"><i></i></div><div id="actions"><button data-k="q">⇄</button><button data-k="e">Сесть</button><button data-k="f">Удар</button><button data-k="shift">Бег</button><button data-k="space">Прыжок</button><button data-k="r">Заряд</button></div></div>
+</div>
+<div id="cover"><article><div class="tag">27 RUS　 /　 ДАЛЬНИЙ ВОСТОК</div>
+<h1>ХАБАРОВСК</h1><strong>OPEN WORLD</strong>
+<p>Энергомаш　 —　 Портовая</p>
+<button id="play" disabled>Загрузка города…</button>
+<small>WASD · E транспорт · M карта · Esc меню</small>
+<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · Copernicus DEM</article></div>
+<dialog id="panel"><header>Песочница <button id="back">Продолжить ×</button></header>
+<div id="grid">
+<label>Автомобиль<select id="model"></select></label><button id="spawn">За руль</button>
+<label>Час<input type="range" min="0" max="23" id="hour"></label>
+<label>Погода<select id="weather"><option>Ясно</option><option>Облачно</option><option>Дождь</option><option>Туман</option></select></label>
+<label>Трафик<input id="traffic" type="range" min="0" max="20"></label>
+<label>Графика<select id="quality"><option>Эконом</option><option>Средняя</option><option>Высокая</option></select></label>
+<label>Полиция<input type="checkbox" id="police"></label><button id="repair">Ремонт и лечение</button>
+<label>Одежда<input id="shirt" type="color"></label><label>Звук<input type="checkbox" id="audio"></label>
+<label>Размер кнопок<input type="range" min="36" max="66" id="size"></label><label>Прозрачность<input type="range" min="30" max="100" id="opacity"></label>
+<label>Переместиться<select id="dest"></select></label><button id="go">Поехать</button>
+<button id="map">Карта и маршрут</button><button id="fresh">Новая игра</button><button id="save">Экспорт</button><button id="open">Импорт</button><input id="file" type="file" hidden accept=".json">
+</div>
+<p>WASD — движение · Shift — бег · Пробел — прыжок / ручник · E — сесть / выйти · ЛКМ — атака · ПКМ — прицел · Q — сменить · R — зарядить · C — камера · H — гудок · B — радио</p>
+<p>Xbox · LS / RS — ход и обзор · Y — транспорт · RT / LT — газ и тормоз или атака и прицел · A — прыжок / ручник · X — смена · LB — бег · Start — меню</p>
+<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors • ODbL</a><p>Contains modified Copernicus DEM data © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA. All rights reserved.</p></dialog>
+<dialog id="atlas"><canvas id="plan" width="832" height="1568"></canvas><div><h2>Хабаровск</h2><p>Коснись дороги для маршрута</p><div id="points"></div><p id="length"></p><button id="clear">Снять метку</button><button id="closeMap">В игру ×</button></div></dialog>
+<script type="module" src="./main.js"></script></body></html>
