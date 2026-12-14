@@ -23,8 +23,6 @@ jobs:
           npx vite preview --port 4173 &
           sleep 2
           node smoke.cjs
-          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
-          for f in drive.png port.png; do convert "$f" -resize 660 -quality 76 jpg:- | base64 -w 3000 | sed "s/^/Shot-$f /"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
